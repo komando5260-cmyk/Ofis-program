@@ -49,6 +49,9 @@ jobs:
             mkdir -p android/app/src/main/kotlin/com/kisisel/pro_ofis
             cp /tmp/backup_extras/MainActivity.kt android/app/src/main/kotlin/com/kisisel/pro_ofis/MainActivity.kt
           fi
+          if [ -f android/settings.gradle ]; then
+            sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "1.9.24"/' android/settings.gradle
+          fi
 
       - name: Bagimliliklari yukle
         run: flutter pub get
