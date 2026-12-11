@@ -20,10 +20,6 @@ jobs:
             fi
           done
 
-      - name: Kod duzeltmesi uygula
-        run: |
-          python3 -c "p='lib/screens/word_screen.dart'; t=open(p).read(); open(p,'w').write(t.replace(': FontWeight.normal,', ': FontStyle.normal,').replace('fontWeight: (p.isBold || p.isHeading)\n                                    ? FontWeight.bold\n                                    : FontStyle.normal,', 'fontWeight: (p.isBold || p.isHeading)\n                                    ? FontWeight.bold\n                                    : FontWeight.normal,'))"
-
       - name: Java 17 kur
         uses: actions/setup-java@v4
         with:
@@ -37,17 +33,31 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Cevrimdisi Ofis Motorlarini Indir (SheetJS + x-spreadsheet + docx-preview)
+        run: |
+          mkdir -p assets/web
+          curl -fsSL https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js -o assets/web/xlsx.full.min.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/x-data-spreadsheet@1.1.9/dist/xspreadsheet.js -o assets/web/xspreadsheet.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/x-data-spreadsheet@1.1.9/dist/xspreadsheet.css -o assets/web/xspreadsheet.css
+          curl -fsSL https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js -o assets/web/jszip.min.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js -o assets/web/docx-preview.min.js
+
       - name: Android proje dosyalarini olustur
         run: |
           cp -r lib /tmp/backup_lib
+          cp -r assets /tmp/backup_assets
           cp pubspec.yaml /tmp/backup_pubspec.yaml
           if [ -d android_extras ]; then cp -r android_extras /tmp/backup_extras; fi
           flutter create --platforms=android --project-name pro_ofis_studio --org com.kisisel.pro_ofis .
-          rm -rf lib
+          rm -rf lib assets
           cp -r /tmp/backup_lib lib
+          cp -r /tmp/backup_assets assets
           cp /tmp/backup_pubspec.yaml pubspec.yaml
           if [ -f /tmp/backup_extras/AndroidManifest.xml ]; then
             cp /tmp/backup_extras/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          fi
+          if [ -d /tmp/backup_extras/res ]; then
+            cp -r /tmp/backup_extras/res/* android/app/src/main/res/
           fi
           if [ -f /tmp/backup_extras/MainActivity.kt ]; then
             mkdir -p android/app/src/main/kotlin/com/kisisel/pro_ofis
