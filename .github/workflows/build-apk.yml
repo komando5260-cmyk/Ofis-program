@@ -33,9 +33,11 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Cevrimdisi Ofis Motorlarini Indir (SheetJS + x-spreadsheet + docx-preview)
+      - name: Cevrimdisi Ofis Motorlarini Indir (PDF.js + SheetJS + x-spreadsheet + docx-preview)
         run: |
           mkdir -p assets/web
+          curl -fsSL https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js -o assets/web/pdf.min.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js -o assets/web/pdf.worker.min.js
           curl -fsSL https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js -o assets/web/xlsx.full.min.js
           curl -fsSL https://cdn.jsdelivr.net/npm/x-data-spreadsheet@1.1.9/dist/xspreadsheet.js -o assets/web/xspreadsheet.js
           curl -fsSL https://cdn.jsdelivr.net/npm/x-data-spreadsheet@1.1.9/dist/xspreadsheet.css -o assets/web/xspreadsheet.css
