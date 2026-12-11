@@ -20,6 +20,10 @@ jobs:
             fi
           done
 
+      - name: Kod duzeltmesi uygula
+        run: |
+          python3 -c "p='lib/screens/word_screen.dart'; t=open(p).read(); open(p,'w').write(t.replace(': FontWeight.normal,', ': FontStyle.normal,').replace('fontWeight: (p.isBold || p.isHeading)\n                                    ? FontWeight.bold\n                                    : FontStyle.normal,', 'fontWeight: (p.isBold || p.isHeading)\n                                    ? FontWeight.bold\n                                    : FontWeight.normal,'))"
+
       - name: Java 17 kur
         uses: actions/setup-java@v4
         with:
