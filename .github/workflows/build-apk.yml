@@ -33,7 +33,7 @@ jobs:
       - name: Flutter kur
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.27.4'
           channel: 'stable'
           cache: true
 
@@ -54,7 +54,7 @@ jobs:
             cp /tmp/backup_extras/MainActivity.kt android/app/src/main/kotlin/com/kisisel/pro_ofis/MainActivity.kt
           fi
           if [ -f android/settings.gradle ]; then
-            sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "1.9.24"/' android/settings.gradle
+            sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.0.21"/' android/settings.gradle
           fi
 
       - name: Bagimliliklari yukle
