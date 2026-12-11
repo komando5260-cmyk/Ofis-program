@@ -1,0 +1,64 @@
+name: ProOfis Studio APK Olustur
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: ZIP dosyasini ac
+        run: |
+          for z in *.zip; do
+            if [ -f "$z" ]; then
+              unzip -o "$z"
+            fi
+          done
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Flutter kur
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Android proje dosyalarini olustur
+        run: |
+          cp -r lib /tmp/backup_lib
+          cp pubspec.yaml /tmp/backup_pubspec.yaml
+          if [ -d android_extras ]; then cp -r android_extras /tmp/backup_extras; fi
+          flutter create --platforms=android --project-name pro_ofis_studio --org com.kisisel.pro_ofis .
+          rm -rf lib
+          cp -r /tmp/backup_lib lib
+          cp /tmp/backup_pubspec.yaml pubspec.yaml
+          if [ -f /tmp/backup_extras/AndroidManifest.xml ]; then
+            cp /tmp/backup_extras/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          fi
+          if [ -f /tmp/backup_extras/MainActivity.kt ]; then
+            mkdir -p android/app/src/main/kotlin/com/kisisel/pro_ofis
+            cp /tmp/backup_extras/MainActivity.kt android/app/src/main/kotlin/com/kisisel/pro_ofis/MainActivity.kt
+          fi
+
+      - name: Bagimliliklari yukle
+        run: flutter pub get
+
+      - name: APK derle (Release)
+        run: flutter build apk --release --no-tree-shake-icons
+
+      - name: APK dosyasini yayinla
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProOfisStudio-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 90
